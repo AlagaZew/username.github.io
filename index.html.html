@@ -1,0 +1,861 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>QLEAP — Monitorizare Energetică Inteligentă</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy: #0d1b2e;
+    --navy-mid: #132338;
+    --navy-light: #1e3a5f;
+    --accent: #00c2a8;
+    --accent-dim: #00a08a;
+    --accent-glow: rgba(0,194,168,0.12);
+    --white: #ffffff;
+    --off-white: #f4f7fa;
+    --muted: #8a9bb0;
+    --border: rgba(255,255,255,0.08);
+    --card-bg: rgba(255,255,255,0.03);
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--navy);
+    color: var(--white);
+    font-size: 16px;
+    line-height: 1.6;
+    overflow-x: hidden;
+  }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 5vw;
+    height: 64px;
+    background: rgba(13,27,46,0.85);
+    backdrop-filter: blur(16px);
+    border-bottom: 1px solid var(--border);
+  }
+  .logo {
+    font-family: 'DM Serif Display', serif;
+    font-size: 22px; letter-spacing: -0.5px;
+    color: var(--white);
+    display: flex; align-items: center; gap: 8px;
+  }
+  .logo-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
+  .nav-links { display: flex; align-items: center; gap: 4px; }
+  .nav-links a {
+    text-decoration: none; color: var(--muted); font-size: 14px; font-weight: 400;
+    padding: 8px 14px; border-radius: 8px;
+    transition: color .2s, background .2s;
+  }
+  .nav-links a:hover { color: var(--white); background: rgba(255,255,255,0.06); }
+  .nav-cta {
+    background: var(--accent); color: var(--navy) !important;
+    font-weight: 600 !important; padding: 8px 18px !important;
+    border-radius: 8px !important;
+  }
+  .nav-cta:hover { background: var(--accent-dim) !important; }
+  .hamburger { display: none; flex-direction: column; gap: 5px; cursor: pointer; padding: 4px; }
+  .hamburger span { display: block; width: 22px; height: 1.5px; background: var(--white); border-radius: 2px; transition: .3s; }
+
+  /* ── HERO ── */
+  #hero {
+    min-height: 100vh;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    text-align: center;
+    padding: 100px 5vw 60px;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero-grid {
+    position: absolute; inset: 0; opacity: 0.04;
+    background-image: linear-gradient(var(--accent) 1px, transparent 1px),
+                      linear-gradient(90deg, var(--accent) 1px, transparent 1px);
+    background-size: 60px 60px;
+  }
+  .hero-glow {
+    position: absolute; top: 20%; left: 50%; transform: translateX(-50%);
+    width: 600px; height: 400px;
+    background: radial-gradient(ellipse, rgba(0,194,168,0.15) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .hero-badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: rgba(0,194,168,0.1); border: 1px solid rgba(0,194,168,0.25);
+    border-radius: 100px; padding: 6px 16px;
+    font-size: 12px; font-weight: 500; color: var(--accent);
+    margin-bottom: 28px;
+    animation: fadeUp .6s ease both;
+  }
+  .badge-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
+  h1 {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(36px, 6vw, 68px);
+    line-height: 1.1; letter-spacing: -1px;
+    margin-bottom: 24px;
+    animation: fadeUp .6s .1s ease both;
+  }
+  h1 em { font-style: italic; color: var(--accent); }
+  .hero-sub {
+    font-size: clamp(15px, 2vw, 18px); color: var(--muted); max-width: 520px;
+    margin: 0 auto 40px;
+    animation: fadeUp .6s .2s ease both;
+  }
+  .hero-btns {
+    display: flex; gap: 12px; justify-content: center; flex-wrap: wrap;
+    animation: fadeUp .6s .3s ease both;
+  }
+  .btn {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 13px 28px; border-radius: 10px;
+    font-size: 15px; font-weight: 500; text-decoration: none;
+    cursor: pointer; border: none; transition: .2s;
+  }
+  .btn-accent { background: var(--accent); color: var(--navy); }
+  .btn-accent:hover { background: var(--accent-dim); transform: translateY(-1px); }
+  .btn-ghost { background: transparent; color: var(--white); border: 1px solid var(--border); }
+  .btn-ghost:hover { background: rgba(255,255,255,0.06); }
+  .hero-stats {
+    display: flex; gap: 40px; justify-content: center; flex-wrap: wrap;
+    margin-top: 64px;
+    animation: fadeUp .6s .4s ease both;
+  }
+  .hero-stat { text-align: center; }
+  .hero-stat-num { font-family: 'DM Serif Display', serif; font-size: 36px; color: var(--accent); }
+  .hero-stat-lbl { font-size: 13px; color: var(--muted); margin-top: 2px; }
+
+  /* ── SECTIONS ── */
+  section { padding: 96px 5vw; }
+  .section-tag {
+    display: inline-block; font-size: 11px; font-weight: 600; letter-spacing: .12em;
+    text-transform: uppercase; color: var(--accent);
+    margin-bottom: 16px;
+  }
+  h2 {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(28px, 4vw, 44px);
+    line-height: 1.15; letter-spacing: -0.5px;
+    margin-bottom: 16px;
+  }
+  h2 em { font-style: italic; color: var(--accent); }
+  .section-sub { font-size: 16px; color: var(--muted); max-width: 500px; line-height: 1.7; }
+
+  /* ── FEATURES ── */
+  #functionalitati { background: var(--navy-mid); }
+  .features-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 64px; align-items: center; max-width: 1100px; margin: 0 auto; }
+  .features-left { }
+  .features-list { display: flex; flex-direction: column; gap: 8px; margin-top: 40px; }
+  .feature-item {
+    display: flex; gap: 16px; align-items: flex-start;
+    padding: 20px; border-radius: 12px;
+    border: 1px solid transparent;
+    cursor: pointer;
+    transition: .2s;
+  }
+  .feature-item:hover, .feature-item.active {
+    background: var(--card-bg); border-color: var(--border);
+  }
+  .feature-item.active { border-color: rgba(0,194,168,0.2); background: var(--accent-glow); }
+  .feature-icon {
+    width: 40px; height: 40px; border-radius: 10px;
+    background: var(--accent-glow); border: 1px solid rgba(0,194,168,0.2);
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+  }
+  .feature-icon svg { width: 18px; height: 18px; stroke: var(--accent); fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .feature-text h3 { font-size: 15px; font-weight: 500; margin-bottom: 4px; }
+  .feature-text p { font-size: 13px; color: var(--muted); line-height: 1.6; }
+  .features-right {
+    background: var(--navy-light); border-radius: 20px;
+    border: 1px solid var(--border); overflow: hidden;
+  }
+  .dashboard-header {
+    background: rgba(0,0,0,0.2); padding: 14px 20px;
+    display: flex; align-items: center; justify-content: space-between;
+    border-bottom: 1px solid var(--border);
+    font-size: 13px; color: var(--muted);
+  }
+  .dashboard-title { font-weight: 500; color: var(--white); font-size: 14px; }
+  .live-dot { display: flex; align-items: center; gap: 6px; }
+  .pulse { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); animation: pulse 2s infinite; }
+  .dashboard-body { padding: 20px; }
+  .dash-metrics { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin-bottom: 16px; }
+  .dash-metric {
+    background: rgba(0,0,0,0.2); border-radius: 10px;
+    padding: 14px; border: 1px solid var(--border);
+  }
+  .dash-metric-val { font-size: 22px; font-weight: 600; color: var(--accent); }
+  .dash-metric-lbl { font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .dash-metric-delta { font-size: 11px; color: #4ade80; margin-top: 4px; }
+  .dash-chart { background: rgba(0,0,0,0.2); border-radius: 10px; padding: 16px; border: 1px solid var(--border); }
+  .dash-chart-title { font-size: 12px; color: var(--muted); margin-bottom: 12px; }
+  .chart-bars { display: flex; align-items: flex-end; gap: 6px; height: 80px; }
+  .bar-wrap { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+  .bar-inner { width: 100%; border-radius: 4px 4px 0 0; background: rgba(0,194,168,0.25); border-top: 2px solid var(--accent); }
+  .bar-lbl { font-size: 9px; color: var(--muted); }
+
+  /* ── BENEFICII ── */
+  #beneficii { }
+  .benefits-header { text-align: center; max-width: 600px; margin: 0 auto 56px; }
+  .benefits-header .section-sub { margin: 0 auto; }
+  .benefits-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; max-width: 1100px; margin: 0 auto; }
+  .benefit-card {
+    background: var(--card-bg); border: 1px solid var(--border);
+    border-radius: 16px; padding: 28px 24px;
+    transition: .2s;
+  }
+  .benefit-card:hover { border-color: rgba(0,194,168,0.3); background: var(--accent-glow); transform: translateY(-3px); }
+  .benefit-num { font-family: 'DM Serif Display', serif; font-size: 42px; color: var(--accent); margin-bottom: 8px; }
+  .benefit-card h3 { font-size: 15px; font-weight: 500; margin-bottom: 8px; }
+  .benefit-card p { font-size: 13px; color: var(--muted); line-height: 1.6; }
+
+  /* ── CUM FUNCTIONEAZA ── */
+  #cum-functioneaza { background: var(--navy-mid); }
+  .how-header { text-align: center; max-width: 600px; margin: 0 auto 56px; }
+  .how-header .section-sub { margin: 0 auto; }
+  .steps-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; max-width: 1100px; margin: 0 auto; position: relative; }
+  .steps-grid::before {
+    content: ''; position: absolute;
+    top: 28px; left: 10%; right: 10%; height: 1px;
+    background: linear-gradient(90deg, transparent, var(--accent), transparent);
+  }
+  .step-card { padding: 0 16px; text-align: center; }
+  .step-num-wrap {
+    width: 56px; height: 56px; border-radius: 50%;
+    background: var(--navy); border: 2px solid var(--accent);
+    display: flex; align-items: center; justify-content: center;
+    margin: 0 auto 20px; font-family: 'DM Serif Display', serif;
+    font-size: 20px; color: var(--accent); position: relative; z-index: 1;
+  }
+  .step-card h3 { font-size: 15px; font-weight: 500; margin-bottom: 8px; }
+  .step-card p { font-size: 13px; color: var(--muted); line-height: 1.6; }
+
+  /* ── RESURSE ── */
+  #resurse { }
+  .resurse-header { display: flex; align-items: flex-end; justify-content: space-between; margin-bottom: 40px; flex-wrap: wrap; gap: 16px; }
+  .resurse-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; max-width: 1100px; margin: 0 auto; }
+  .resource-card {
+    background: var(--card-bg); border: 1px solid var(--border);
+    border-radius: 16px; overflow: hidden;
+    transition: .2s; text-decoration: none; color: inherit; display: block;
+  }
+  .resource-card:hover { border-color: rgba(0,194,168,0.3); transform: translateY(-3px); }
+  .resource-thumb {
+    height: 140px; background: var(--navy-light);
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'DM Serif Display', serif; font-size: 18px;
+    color: var(--muted); border-bottom: 1px solid var(--border);
+    position: relative; overflow: hidden;
+  }
+  .resource-thumb::before {
+    content: ''; position: absolute; inset: 0;
+    background: linear-gradient(135deg, var(--accent-glow), transparent);
+  }
+  .resource-thumb-label { position: relative; z-index: 1; }
+  .resource-body { padding: 20px; }
+  .resource-tag {
+    display: inline-block; font-size: 10px; font-weight: 600;
+    letter-spacing: .08em; text-transform: uppercase;
+    color: var(--accent); background: var(--accent-glow);
+    border: 1px solid rgba(0,194,168,0.2); border-radius: 4px;
+    padding: 3px 8px; margin-bottom: 10px;
+  }
+  .resource-card h3 { font-size: 14px; font-weight: 500; line-height: 1.5; color: var(--white); }
+
+  /* ── DESPRE ── */
+  #despre { background: var(--navy-mid); }
+  .despre-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 80px; align-items: center; max-width: 1100px; margin: 0 auto; }
+  .despre-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 40px; }
+  .despre-stat {
+    background: var(--card-bg); border: 1px solid var(--border);
+    border-radius: 12px; padding: 20px;
+  }
+  .despre-stat-num { font-family: 'DM Serif Display', serif; font-size: 32px; color: var(--accent); }
+  .despre-stat-lbl { font-size: 13px; color: var(--muted); margin-top: 4px; }
+  .partners { display: flex; gap: 16px; flex-wrap: wrap; margin-top: 32px; }
+  .partner-badge {
+    background: var(--card-bg); border: 1px solid var(--border);
+    border-radius: 8px; padding: 10px 20px;
+    font-size: 14px; font-weight: 500; color: var(--muted);
+  }
+  .despre-right { }
+  .team-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .team-card {
+    background: var(--card-bg); border: 1px solid var(--border);
+    border-radius: 12px; padding: 20px;
+    transition: .2s;
+  }
+  .team-card:hover { border-color: rgba(0,194,168,0.3); }
+  .team-avatar {
+    width: 44px; height: 44px; border-radius: 50%;
+    background: var(--accent-glow); border: 1px solid rgba(0,194,168,0.3);
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'DM Serif Display', serif; font-size: 16px;
+    color: var(--accent); margin-bottom: 12px;
+  }
+  .team-card h4 { font-size: 14px; font-weight: 500; margin-bottom: 2px; }
+  .team-card p { font-size: 12px; color: var(--muted); }
+
+  /* ── CONTACT ── */
+  #contact { }
+  .contact-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 80px; max-width: 1100px; margin: 0 auto; align-items: start; }
+  .contact-info h2 { margin-bottom: 16px; }
+  .contact-info .section-sub { margin-bottom: 40px; }
+  .contact-points { display: flex; flex-direction: column; gap: 16px; }
+  .contact-point {
+    display: flex; gap: 14px; align-items: flex-start;
+    padding: 16px; background: var(--card-bg);
+    border: 1px solid var(--border); border-radius: 12px;
+  }
+  .cp-icon {
+    width: 36px; height: 36px; border-radius: 8px;
+    background: var(--accent-glow); border: 1px solid rgba(0,194,168,0.2);
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+  }
+  .cp-icon svg { width: 16px; height: 16px; stroke: var(--accent); fill: none; stroke-width: 1.8; stroke-linecap: round; }
+  .cp-label { font-size: 11px; color: var(--muted); margin-bottom: 2px; }
+  .cp-val { font-size: 14px; font-weight: 500; }
+  .contact-form {
+    background: var(--card-bg); border: 1px solid var(--border);
+    border-radius: 20px; padding: 36px;
+  }
+  .contact-form h3 { font-size: 18px; font-weight: 500; margin-bottom: 24px; }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .form-group { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; }
+  .form-group label { font-size: 12px; color: var(--muted); font-weight: 500; }
+  .form-group input, .form-group select, .form-group textarea {
+    background: rgba(0,0,0,0.2); border: 1px solid var(--border);
+    border-radius: 8px; padding: 11px 14px;
+    color: var(--white); font-family: 'DM Sans', sans-serif; font-size: 14px;
+    outline: none; transition: border-color .2s;
+    width: 100%;
+  }
+  .form-group select option { background: var(--navy-mid); }
+  .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+    border-color: rgba(0,194,168,0.5);
+  }
+  .form-group input::placeholder, .form-group textarea::placeholder { color: var(--muted); }
+  .form-group textarea { height: 90px; resize: none; }
+  .submit-btn {
+    width: 100%; padding: 14px; background: var(--accent);
+    color: var(--navy); border: none; border-radius: 10px;
+    font-family: 'DM Sans', sans-serif; font-size: 15px; font-weight: 600;
+    cursor: pointer; transition: .2s; margin-top: 4px;
+  }
+  .submit-btn:hover { background: var(--accent-dim); }
+  .form-note { font-size: 12px; color: var(--muted); text-align: center; margin-top: 12px; }
+
+  /* ── FOOTER ── */
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 40px 5vw;
+    display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px;
+  }
+  .footer-logo { font-family: 'DM Serif Display', serif; font-size: 18px; }
+  .footer-links { display: flex; gap: 24px; }
+  .footer-links a { text-decoration: none; color: var(--muted); font-size: 13px; transition: color .2s; }
+  .footer-links a:hover { color: var(--white); }
+  .footer-copy { font-size: 12px; color: var(--muted); }
+
+  /* ── CTA BAND ── */
+  .cta-band {
+    background: linear-gradient(135deg, var(--navy-light), var(--navy-mid));
+    border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);
+    padding: 64px 5vw; text-align: center;
+  }
+  .cta-band h2 { margin-bottom: 12px; }
+  .cta-band p { color: var(--muted); margin-bottom: 32px; }
+
+  /* ── ANIMATIONS ── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: .5; transform: scale(1.3); }
+  }
+  .reveal {
+    opacity: 0; transform: translateY(24px);
+    transition: opacity .6s ease, transform .6s ease;
+  }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 900px) {
+    .features-layout { grid-template-columns: 1fr; gap: 40px; }
+    .benefits-grid { grid-template-columns: 1fr 1fr; }
+    .steps-grid { grid-template-columns: 1fr 1fr; gap: 32px; }
+    .steps-grid::before { display: none; }
+    .resurse-grid { grid-template-columns: 1fr 1fr; }
+    .despre-layout { grid-template-columns: 1fr; gap: 40px; }
+    .contact-layout { grid-template-columns: 1fr; gap: 40px; }
+  }
+  @media (max-width: 600px) {
+    .nav-links { display: none; }
+    .nav-links.open { display: flex; flex-direction: column; position: fixed; top: 64px; left: 0; right: 0; background: var(--navy-mid); border-bottom: 1px solid var(--border); padding: 16px; gap: 4px; }
+    .hamburger { display: flex; }
+    .benefits-grid { grid-template-columns: 1fr; }
+    .steps-grid { grid-template-columns: 1fr; }
+    .resurse-grid { grid-template-columns: 1fr; }
+    .dash-metrics { grid-template-columns: 1fr 1fr; }
+    .team-grid { grid-template-columns: 1fr; }
+    .despre-stats { grid-template-columns: 1fr 1fr; }
+    .form-row { grid-template-columns: 1fr; }
+    .hero-stats { gap: 24px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="logo"><div class="logo-dot"></div>QLEAP</div>
+  <div class="nav-links" id="nav-links">
+    <a href="#functionalitati">Funcționalități</a>
+    <a href="#beneficii">Beneficii</a>
+    <a href="#cum-functioneaza">Cum funcționează</a>
+    <a href="#resurse">Resurse</a>
+    <a href="#despre">Despre noi</a>
+    <a href="#contact" class="nav-cta">Solicită demo</a>
+  </div>
+  <div class="hamburger" id="hamburger" onclick="toggleMenu()">
+    <span></span><span></span><span></span>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-grid"></div>
+  <div class="hero-glow"></div>
+  <div class="hero-badge"><div class="badge-dot"></div>Soluție energetică B2B — România</div>
+  <h1>Monitorizare energetică<br><em>inteligentă</em> pentru industria ta</h1>
+  <p class="hero-sub">QLEAP îți oferă control total asupra consumului energetic în timp real. Reduce costurile, respectă standardele ESG și optimizează operațiunile fabricii tale.</p>
+  <div class="hero-btns">
+    <a href="#contact" class="btn btn-accent">Solicită demo gratuit →</a>
+    <a href="#cum-functioneaza" class="btn btn-ghost">Cum funcționează</a>
+  </div>
+  <div class="hero-stats">
+    <div class="hero-stat">
+      <div class="hero-stat-num">−30%</div>
+      <div class="hero-stat-lbl">reducere costuri energie</div>
+    </div>
+    <div class="hero-stat">
+      <div class="hero-stat-num">2 zile</div>
+      <div class="hero-stat-lbl">implementare rapidă</div>
+    </div>
+    <div class="hero-stat">
+      <div class="hero-stat-num">24/7</div>
+      <div class="hero-stat-lbl">monitorizare continuă</div>
+    </div>
+    <div class="hero-stat">
+      <div class="hero-stat-num">100%</div>
+      <div class="hero-stat-lbl">conformitate ESG</div>
+    </div>
+  </div>
+</section>
+
+<!-- FUNCTIONALITATI -->
+<section id="functionalitati">
+  <div class="features-layout">
+    <div class="features-left reveal">
+      <span class="section-tag">Platforma QLEAP</span>
+      <h2>Tot ce ai nevoie<br>într-un singur <em>dashboard</em></h2>
+      <p class="section-sub">De la monitorizare în timp real la rapoarte ESG automate — QLEAP centralizează tot ce contează pentru managementul energetic.</p>
+      <div class="features-list">
+        <div class="feature-item active" onclick="setFeature(this)">
+          <div class="feature-icon">
+            <svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+          </div>
+          <div class="feature-text">
+            <h3>Monitorizare în timp real</h3>
+            <p>Date live despre consumul energetic al instalației tale, actualizate la fiecare minut.</p>
+          </div>
+        </div>
+        <div class="feature-item" onclick="setFeature(this)">
+          <div class="feature-icon">
+            <svg viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+          </div>
+          <div class="feature-text">
+            <h3>Analize și predicții AI</h3>
+            <p>Algoritmi inteligenți care identifică anomalii și previzionează consumul pentru lunile următoare.</p>
+          </div>
+        </div>
+        <div class="feature-item" onclick="setFeature(this)">
+          <div class="feature-icon">
+            <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+          </div>
+          <div class="feature-text">
+            <h3>Rapoarte ESG automate</h3>
+            <p>Generează rapoarte de conformitate cu un click, gata pentru autorități și auditori externi.</p>
+          </div>
+        </div>
+        <div class="feature-item" onclick="setFeature(this)">
+          <div class="feature-icon">
+            <svg viewBox="0 0 24 24"><path d="M18 8h1a4 4 0 0 1 0 8h-1"/><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/><line x1="6" y1="1" x2="6" y2="4"/><line x1="10" y1="1" x2="10" y2="4"/><line x1="14" y1="1" x2="14" y2="4"/></svg>
+          </div>
+          <div class="feature-text">
+            <h3>Alerte și notificări</h3>
+            <p>Primești instant alerte pentru orice anomalie energetică, înainte ca problema să devină costisitoare.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="features-right reveal">
+      <div class="dashboard-header">
+        <span class="dashboard-title">QLEAP Dashboard</span>
+        <div class="live-dot"><div class="pulse"></div><span>Live</span></div>
+      </div>
+      <div class="dashboard-body">
+        <div class="dash-metrics">
+          <div class="dash-metric">
+            <div class="dash-metric-val">847 kW</div>
+            <div class="dash-metric-lbl">Consum curent</div>
+            <div class="dash-metric-delta">↓ 12% față de ieri</div>
+          </div>
+          <div class="dash-metric">
+            <div class="dash-metric-val">−28%</div>
+            <div class="dash-metric-lbl">Economii luna asta</div>
+            <div class="dash-metric-delta">↑ vs. target</div>
+          </div>
+          <div class="dash-metric">
+            <div class="dash-metric-val">A+</div>
+            <div class="dash-metric-lbl">Scor ESG</div>
+            <div class="dash-metric-delta">Conform EU 2025</div>
+          </div>
+        </div>
+        <div class="dash-chart">
+          <div class="dash-chart-title">Consum energetic — ultimele 7 zile (MWh)</div>
+          <div class="chart-bars">
+            <div class="bar-wrap"><div class="bar-inner" style="height:55%"></div><div class="bar-lbl">Lun</div></div>
+            <div class="bar-wrap"><div class="bar-inner" style="height:72%"></div><div class="bar-lbl">Mar</div></div>
+            <div class="bar-wrap"><div class="bar-inner" style="height:48%"></div><div class="bar-lbl">Mie</div></div>
+            <div class="bar-wrap"><div class="bar-inner" style="height:80%"></div><div class="bar-lbl">Joi</div></div>
+            <div class="bar-wrap"><div class="bar-inner" style="height:63%"></div><div class="bar-lbl">Vin</div></div>
+            <div class="bar-wrap"><div class="bar-inner" style="height:35%"></div><div class="bar-lbl">Sâm</div></div>
+            <div class="bar-wrap"><div class="bar-inner" style="height:42%; border-color: #4ade80;background:rgba(74,222,128,0.15)"></div><div class="bar-lbl">Dum</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- BENEFICII -->
+<section id="beneficii">
+  <div class="benefits-header reveal">
+    <span class="section-tag">Rezultate măsurabile</span>
+    <h2>Beneficii <em>concrete</em> pentru afacerea ta</h2>
+    <p class="section-sub">Companiile care folosesc QLEAP obțin rezultate vizibile în primele 3 luni de utilizare.</p>
+  </div>
+  <div class="benefits-grid reveal">
+    <div class="benefit-card">
+      <div class="benefit-num">−30%</div>
+      <h3>Reducere costuri energetice</h3>
+      <p>Identificarea pierderilor și optimizarea consumului generează economii medii de 30% la factura de energie.</p>
+    </div>
+    <div class="benefit-card">
+      <div class="benefit-num">2 zile</div>
+      <h3>Implementare rapidă</h3>
+      <p>QLEAP este o soluție ready-to-go. De la semnarea contractului la dashboard activ în maximum 2 zile.</p>
+    </div>
+    <div class="benefit-card">
+      <div class="benefit-num">100%</div>
+      <h3>Conformitate ESG garantată</h3>
+      <p>Rapoarte automate aliniate la standardele europene, elimini riscul amenzilor și al sancțiunilor.</p>
+    </div>
+    <div class="benefit-card">
+      <div class="benefit-num">24/7</div>
+      <h3>Monitorizare continuă</h3>
+      <p>Alerte automate pentru orice anomalie energetică, indiferent de oră sau zi. Nicio problemă nu trece neobservată.</p>
+    </div>
+  </div>
+</section>
+
+<!-- CUM FUNCTIONEAZA -->
+<section id="cum-functioneaza">
+  <div class="how-header reveal">
+    <span class="section-tag">Proces simplu</span>
+    <h2>Ești funcțional în <em>4 pași</em></h2>
+    <p class="section-sub">Implementare fără durere, fără downtime, fără echipă IT dedicată.</p>
+  </div>
+  <div class="steps-grid reveal">
+    <div class="step-card">
+      <div class="step-num-wrap">1</div>
+      <h3>Conectare senzori</h3>
+      <p>Ne conectăm la senzorii existenți sau instalăm senzori noi în 2 zile lucrătoare, fără întreruperea producției.</p>
+    </div>
+    <div class="step-card">
+      <div class="step-num-wrap">2</div>
+      <h3>Dashboard activ</h3>
+      <p>Accesezi imediat datele de consum printr-un dashboard web intuitiv, disponibil pe orice dispozitiv.</p>
+    </div>
+    <div class="step-card">
+      <div class="step-num-wrap">3</div>
+      <h3>Analize și optimizare</h3>
+      <p>Algoritmii QLEAP identifică automat pierderile energetice și generează recomandări de optimizare.</p>
+    </div>
+    <div class="step-card">
+      <div class="step-num-wrap">4</div>
+      <h3>Rapoarte ESG</h3>
+      <p>Generezi rapoarte de conformitate cu un click, gata pentru autorități, auditori și parteneri de afaceri.</p>
+    </div>
+  </div>
+</section>
+
+<!-- RESURSE -->
+<section id="resurse">
+  <div class="resurse-header reveal" style="max-width:1100px;margin:0 auto 40px;">
+    <div>
+      <span class="section-tag">Resurse</span>
+      <h2>Studii de caz și <em>articole</em></h2>
+    </div>
+    <a href="#contact" class="btn btn-ghost" style="font-size:14px;padding:10px 20px;">Vezi toate →</a>
+  </div>
+  <div class="resurse-grid reveal" style="max-width:1100px;margin:0 auto;">
+    <div class="resource-card">
+      <div class="resource-thumb"><span class="resource-thumb-label">Studiu de caz</span></div>
+      <div class="resource-body">
+        <span class="resource-tag">Studiu de caz</span>
+        <h3>Fabrică manufacturieră: −28% costuri energie în 6 luni cu QLEAP</h3>
+      </div>
+    </div>
+    <div class="resource-card">
+      <div class="resource-thumb"><span class="resource-thumb-label">Blog</span></div>
+      <div class="resource-body">
+        <span class="resource-tag">Blog</span>
+        <h3>Ce este indexul DESI și cum afectează companiile industriale din România</h3>
+      </div>
+    </div>
+    <div class="resource-card">
+      <div class="resource-thumb"><span class="resource-thumb-label">Webinar</span></div>
+      <div class="resource-body">
+        <span class="resource-tag">Webinar</span>
+        <h3>Eficiență energetică pentru industria ta — înregistrare disponibilă gratuit</h3>
+      </div>
+    </div>
+    <div class="resource-card">
+      <div class="resource-thumb"><span class="resource-thumb-label">Ghid ESG</span></div>
+      <div class="resource-body">
+        <span class="resource-tag">Ghid</span>
+        <h3>Ghid complet de conformitate ESG pentru IMM-uri din România — 2025</h3>
+      </div>
+    </div>
+    <div class="resource-card">
+      <div class="resource-thumb"><span class="resource-thumb-label">Blog</span></div>
+      <div class="resource-body">
+        <span class="resource-tag">Blog</span>
+        <h3>Cum reduce inflația marja de profit și ce poți face concret cu QLEAP</h3>
+      </div>
+    </div>
+    <div class="resource-card">
+      <div class="resource-thumb"><span class="resource-thumb-label">Webinar</span></div>
+      <div class="resource-body">
+        <span class="resource-tag">Webinar</span>
+        <h3>Predicție consum energetic: cum funcționează inteligența artificială din QLEAP</h3>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- DESPRE -->
+<section id="despre">
+  <div class="despre-layout">
+    <div class="reveal">
+      <span class="section-tag">Despre noi</span>
+      <h2>Quartz Matrix — inginerie și <em>consultanță tehnică</em></h2>
+      <p class="section-sub">Suntem o companie românească cu peste 10 ani de experiență în soluții energetice pentru industrie. QLEAP este produsul nostru software pentru managementul energetic inteligent.</p>
+      <div class="despre-stats">
+        <div class="despre-stat">
+          <div class="despre-stat-num">95M</div>
+          <div class="despre-stat-lbl">cifră de afaceri (lei)</div>
+        </div>
+        <div class="despre-stat">
+          <div class="despre-stat-num">10+</div>
+          <div class="despre-stat-lbl">ani experiență</div>
+        </div>
+        <div class="despre-stat">
+          <div class="despre-stat-num">200+</div>
+          <div class="despre-stat-lbl">clienți activi</div>
+        </div>
+        <div class="despre-stat">
+          <div class="despre-stat-num">B2B</div>
+          <div class="despre-stat-lbl">piața țintă</div>
+        </div>
+      </div>
+      <div class="partners">
+        <div class="partner-badge">Partener IBM</div>
+        <div class="partner-badge">Partener Cisco</div>
+        <div class="partner-badge">Certificat ISO 50001</div>
+      </div>
+    </div>
+    <div class="reveal">
+      <p class="section-sub" style="margin-bottom:24px">Echipa noastră de specialiști combină expertiza în inginerie energetică cu cea mai modernă tehnologie software pentru a livra soluții reale, măsurabile.</p>
+      <div class="team-grid">
+        <div class="team-card">
+          <div class="team-avatar">DG</div>
+          <h4>Director General</h4>
+          <p>Strategie & Dezvoltare de afaceri</p>
+        </div>
+        <div class="team-card">
+          <div class="team-avatar">ME</div>
+          <h4>Manager Energetic</h4>
+          <p>Inginerie & Implementare QLEAP</p>
+        </div>
+        <div class="team-card">
+          <div class="team-avatar">DT</div>
+          <h4>Director Tehnic</h4>
+          <p>Produs & Arhitectură software</p>
+        </div>
+        <div class="team-card">
+          <div class="team-avatar">CS</div>
+          <h4>Customer Success</h4>
+          <p>Suport & Onboarding clienți</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA BAND -->
+<div class="cta-band reveal">
+  <span class="section-tag">Hai să începem</span>
+  <h2>Gata să reduci costurile <em>energetice</em>?</h2>
+  <p>Solicită un demo gratuit și personalizat. Un specialist QLEAP te contactează în 24 de ore.</p>
+  <a href="#contact" class="btn btn-accent">Solicită demo gratuit →</a>
+</div>
+
+<!-- CONTACT -->
+<section id="contact">
+  <div class="contact-layout">
+    <div class="contact-info reveal">
+      <span class="section-tag">Contact</span>
+      <h2>Solicită un <em>demo gratuit</em></h2>
+      <p class="section-sub">Completează formularul și un specialist QLEAP te va contacta în maximum 24 de ore pentru a programa o demonstrație personalizată.</p>
+      <div class="contact-points">
+        <div class="contact-point">
+          <div class="cp-icon">
+            <svg viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12 19.79 19.79 0 0 1 1.61 3.4 2 2 0 0 1 3.6 1.22h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 8.96a16 16 0 0 0 6.29 6.29l.95-.95a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+          </div>
+          <div>
+            <div class="cp-label">Telefon</div>
+            <div class="cp-val">0744 931 283</div>
+          </div>
+        </div>
+        <div class="contact-point">
+          <div class="cp-icon">
+            <svg viewBox="0 0 24 24"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+          </div>
+          <div>
+            <div class="cp-label">Email</div>
+            <div class="cp-val">contact@quartzmatrix.ro</div>
+          </div>
+        </div>
+        <div class="contact-point">
+          <div class="cp-icon">
+            <svg viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+          </div>
+          <div>
+            <div class="cp-label">Sediu</div>
+            <div class="cp-val">București, România</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="contact-form reveal">
+      <h3>Formular de contact</h3>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Companie *</label>
+          <input type="text" placeholder="ex. Romtex SRL">
+        </div>
+        <div class="form-group">
+          <label>Funcție *</label>
+          <input type="text" placeholder="ex. Director General">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Email *</label>
+          <input type="email" placeholder="contact@companie.ro">
+        </div>
+        <div class="form-group">
+          <label>Telefon *</label>
+          <input type="tel" placeholder="07xx xxx xxx">
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Sector industrie</label>
+        <select>
+          <option value="">Selectează sectorul</option>
+          <option>Industrie manufacturieră</option>
+          <option>Clădiri de birouri</option>
+          <option>Centre comerciale</option>
+          <option>Energie și utilități</option>
+          <option>Altul</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Mesaj (opțional)</label>
+        <textarea placeholder="Descrie pe scurt situația energetică a companiei tale..."></textarea>
+      </div>
+      <button class="submit-btn" onclick="submitForm()">Solicită demo gratuit →</button>
+      <p class="form-note">Un specialist te contactează în maximum 24 de ore. Fără spam, fără obligații.</p>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">QLEAP</div>
+  <div class="footer-links">
+    <a href="#">Politică de confidențialitate</a>
+    <a href="#">Termeni și condiții</a>
+    <a href="#">Politică cookies</a>
+    <a href="#">GDPR</a>
+  </div>
+  <div class="footer-copy">© 2025 Quartz Matrix · Toate drepturile rezervate</div>
+</footer>
+
+<script>
+  function toggleMenu() {
+    document.getElementById('nav-links').classList.toggle('open');
+  }
+
+  document.querySelectorAll('a[href^="#"]').forEach(a => {
+    a.addEventListener('click', e => {
+      e.preventDefault();
+      const el = document.querySelector(a.getAttribute('href'));
+      if (el) el.scrollIntoView({ behavior: 'smooth' });
+      document.getElementById('nav-links').classList.remove('open');
+    });
+  });
+
+  function setFeature(el) {
+    document.querySelectorAll('.feature-item').forEach(i => i.classList.remove('active'));
+    el.classList.add('active');
+  }
+
+  function submitForm() {
+    const btn = document.querySelector('.submit-btn');
+    btn.textContent = 'Trimis cu succes! Te contactăm în 24h ✓';
+    btn.style.background = '#4ade80';
+    btn.style.color = '#052e16';
+    setTimeout(() => {
+      btn.textContent = 'Solicită demo gratuit →';
+      btn.style.background = '';
+      btn.style.color = '';
+    }, 4000);
+  }
+
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+  }, { threshold: 0.1 });
+  document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+</script>
+</body>
+</html>
